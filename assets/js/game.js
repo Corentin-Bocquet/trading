@@ -505,6 +505,7 @@ function endSession(){
                 avant,gainCycle,ruine,diff,horsJeu:G.horsJeu||0});
   show('s-result');
   if(monte) setTimeout(()=>levelUpAnim(G.prof.level), 700);
+  setTimeout(annoncerSucces, monte ? 3500 : 900);
 }
 
 /* ---------- revoir le graphique complet après le bilan ---------- */

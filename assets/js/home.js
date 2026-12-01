@@ -101,6 +101,7 @@
   majJeux();
 
   if(G.token) connecte(); else deconnecte();
+  if(G.token) setTimeout(annoncerSucces, 900);
   const up = await Cloud.ping();
   if(!up){ if(G.token){ G.offline = true; connecte(); } else horsLigneInconnu(); return; }
   if(G.token){ (await Cloud.restore()) ? connecte() : (G.token ? connecte() : deconnecte()); majJeux(); }

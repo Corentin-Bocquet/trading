@@ -241,6 +241,26 @@ function peindrePK(resume, delta, ruine){
     $('#b-relancer').disabled = moi.engage + moi.tapis <= PK.mise;
     $('#b-tapis').textContent = `TAPIS ${fmt(moi.tapis)} €`;
   }
+  // tes chances (simulation) comparées à la cote du pot : suivre est-il rentable ?
+  const zc = $('#pk-conseil');
+  ['#b-suivre','#b-relancer','#b-coucher'].forEach(b=>$(b).classList.remove('reco'));
+  if(monTour && PERSO.conseils){
+    const adv = PK.joueurs.filter((j,i)=>i>0 && !j.couche).length;
+    const cle = moi.main.map(c=>c.v+c.co).join()+PK.commune.map(c=>c.v+c.co).join()+adv;
+    if(PK._cle !== cle){ PK._cle = cle; PK._chances = chancesPoker(moi.main, PK.commune, adv); }
+    const ch = PK._chances, aPayer = Math.min(PK.mise - moi.engage, moi.tapis);
+    const cote = aPayer>0 ? aPayer/(PK.pot+aPayer) : 0;
+    const pc = v => Math.round(v*100)+' %';
+    let reco, txt;
+    if(aPayer<=0){ reco = ch>0.6 ? '#b-relancer' : '#b-suivre';
+      txt = ch>0.6 ? 'Main forte : fais payer les autres.' : 'Personne n’a misé : regarder la carte suivante est gratuit.'; }
+    else if(ch>=cote){ reco = ch>0.6 ? '#b-relancer' : '#b-suivre';
+      txt = `Payer ${aPayer} € pour un pot de ${PK.pot+aPayer} € demande ${pc(cote)} de chances. Tu en as plus : suivre est rentable.`; }
+    else { reco = '#b-coucher';
+      txt = `Payer ${aPayer} € demande ${pc(cote)} de chances, tu n’en as que ${pc(ch)}. À la longue, suivre fait perdre.`; }
+    zc.innerHTML = `<b>Tes chances : ${pc(ch)}</b><span>${txt}</span>`; zc.hidden = false;
+    if($(reco).style.display!=='none') $(reco).classList.add('reco');
+  } else zc.hidden = true;
   $('#pk-resume').innerHTML = resume
     ? `<b class="${delta>0?'pos':delta<0?'neg':''}">${delta>0?'+'+fmt(delta):fmt(delta)} €</b><span>${resume}</span>`
     : '';

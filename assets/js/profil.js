@@ -89,6 +89,28 @@
   };
 
   /* ---------- réglages ---------- */
+  // couleur d'accent : cinq pastilles
+  const acc = $('#r-accent');
+  acc.innerHTML = Object.entries(ACCENTS).map(([k,A])=>`<button data-k="${k}" aria-label="${A.nom}" title="${A.nom}"
+    style="background:linear-gradient(150deg,${A.c1},${A.c2})"></button>`).join('');
+  const peindreAcc = ()=>acc.querySelectorAll('button').forEach(b=>{ b.classList.toggle('on', b.dataset.k===PERSO.accent);
+    b.setAttribute('aria-pressed', b.dataset.k===PERSO.accent); });
+  acc.querySelectorAll('button').forEach(b=>b.onclick=()=>{ changerPerso('accent', b.dataset.k); peindreAcc(); Audio_.play('click'); });
+  peindreAcc();
+  // segments : verre, texte
+  [['#r-verre','verre'],['#r-texte','texte']].forEach(([sel,k])=>{
+    const seg = $(sel), peindreSeg = ()=>seg.querySelectorAll('b').forEach(b=>b.classList.toggle('on', b.dataset.v===PERSO[k]));
+    seg.querySelectorAll('b').forEach(b=>b.onclick=()=>{ changerPerso(k, b.dataset.v); peindreSeg(); Audio_.play('click');
+      calibCanvas(); dessinerNotes(G.hist); });
+    peindreSeg();
+  });
+  // interrupteurs : vibrations, conseils
+  [['#s-vibre','vibrations'],['#s-conseils','conseils']].forEach(([sel,k])=>{
+    const sw = $(sel), peindreSw = ()=>{ sw.classList.toggle('on', !!PERSO[k]); sw.setAttribute('aria-checked', PERSO[k]?'true':'false'); };
+    sw.onclick = ()=>{ changerPerso(k, !PERSO[k]); peindreSw(); Audio_.play('click'); };
+    peindreSw();
+  });
+
   const son=$('#s-son');
   const peindreSon=()=>{ son.classList.toggle('on',Audio_.isOn()); son.setAttribute('aria-checked',Audio_.isOn()?'true':'false'); };
   peindreSon();
@@ -128,6 +150,7 @@
 
   calibCanvas();
   $('#p-stats').innerHTML = rendreStats(G.hist); dessinerNotes(G.hist);
+  $('#p-succes').innerHTML = rendreSucces();
 
   /* ---------- classement ---------- */
   let LB=null, mesure=localStorage.getItem('cyc_mesure')||'argent', tout=false;

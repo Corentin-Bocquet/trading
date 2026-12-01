@@ -158,6 +158,14 @@ function peindreBJ(resume, ruine){
       && valeurSeparation(m.cartes[0])===valeurSeparation(m.cartes[1])
       && BJ.mains.length<4 && m.mise<=G.prof.cashBj);
   }
+  // le conseil : le coup mathématiquement le meilleur, le bouton correspondant s'illumine
+  const zc = $('#bj-conseil'), boutons = {TIRER:'#b-tirer', RESTER:'#b-rester', DOUBLER:'#b-doubler', 'SÉPARER':'#b-separer'};
+  Object.values(boutons).forEach(b=>$(b).classList.remove('reco'));
+  if(enCours && PERSO.conseils){
+    const c = conseilBJ(m.cartes, BJ.croupier[0], !$('#b-doubler').disabled, !$('#b-separer').disabled);
+    zc.innerHTML = `<b>Conseil : ${c.coup}</b><span>${c.pourquoi}</span>`; zc.hidden = false;
+    $(boutons[c.coup]).classList.add('reco');
+  } else zc.hidden = true;
   $('#b-rejouer').style.display = BJ.phase==='fini' ? '' : 'none';
   $('#bj-resume').innerHTML = resume
     ? `<b class="${BJ.gainTour>0?'pos':BJ.gainTour<0?'neg':''}">${

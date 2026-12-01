@@ -229,6 +229,38 @@ function loadLocal(){
 }
 loadLocal();
 
+/* ---------- personnalisation : couleur, verre, texte, vibrations, conseils ----------
+   Appliquée tout de suite, avant le premier affichage utile. */
+const PERSO_DEFAUT = {accent:'or', verre:'intense', texte:'normal', vibrations:true, conseils:true};
+const ACCENTS = {
+  or:       {nom:'Or',        c1:'#ffd34d', c2:'#f5a524', txt:'#3a2600'},
+  emeraude: {nom:'Émeraude',  c1:'#5df0b4', c2:'#16c784', txt:'#03281a'},
+  saphir:   {nom:'Saphir',    c1:'#8ab8ff', c2:'#3b82f6', txt:'#071a3a'},
+  rubis:    {nom:'Rubis',     c1:'#ff8a92', c2:'#ea3943', txt:'#3a0508'},
+  amethyste:{nom:'Améthyste', c1:'#c9a6ff', c2:'#8b5cf6', txt:'#1e0b3d'}
+};
+let PERSO = {...PERSO_DEFAUT};
+try{ PERSO = {...PERSO_DEFAUT, ...JSON.parse(localStorage.getItem('cyc_perso')||'{}')}; }catch(e){}
+function appliquerPerso(){
+  const r = document.documentElement, A = ACCENTS[PERSO.accent] || ACCENTS.or;
+  r.style.setProperty('--acc1', A.c1); r.style.setProperty('--acc2', A.c2); r.style.setProperty('--acc-txt', A.txt);
+  r.dataset.accent = PERSO.accent; r.dataset.verre = PERSO.verre; r.dataset.texte = PERSO.texte;
+  const meta = document.querySelector('meta[name="theme-color"]'); if(meta) meta.content = '#0a0b0d';
+}
+function changerPerso(k, v){
+  PERSO[k] = v;
+  try{ localStorage.setItem('cyc_perso', JSON.stringify(PERSO)); }catch(e){}
+  appliquerPerso();
+}
+appliquerPerso();
+
+/* un petit retour tactile sur les gestes importants (Android ; iPhone ne l'autorise pas aux sites) */
+const VIBRE = {coin:8, swipe:10, sell:12, win:[14,50,22], fail:28, levelup:[20,60,20,60,40]};
+function vibrer(k){
+  if(!PERSO.vibrations || !navigator.vibrate) return;
+  const v = VIBRE[k]; if(v) try{ navigator.vibrate(v); }catch(e){}
+}
+
 /* ---------- deux affichages, une seule progression ---------- */
 function applyMode(){
   const app = document.getElementById('app'); if(!app) return;
