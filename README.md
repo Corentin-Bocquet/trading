@@ -182,6 +182,43 @@ La **barre du bas** est une pilule de verre flottante avec **quatre icônes**
 (accueil, jouer en ligne, classement, compte), chacune avec son nom pour les
 lecteurs d'écran. Sans flou disponible, la barre garde un fond teinté lisible.
 
+## Personnaliser
+
+Page compte, section **Personnaliser**, comme les réglages d'un iPhone :
+
+- **Couleur** : or, émeraude, saphir, rubis ou améthyste. Boutons, onglets et
+  étiquettes suivent partout ; chaque jeu garde sa couleur propre.
+- **Effet verre** : intense, léger ou opaque (aucun flou : plus lisible au soleil,
+  plus léger pour les vieux téléphones).
+- **Taille du texte** : normale ou grande, toute l'interface grandit d'un cran.
+- **Affichage** SIMPLE ou PRO, **effets sonores**, **vibrations** (Android ;
+  l'iPhone ne les autorise pas aux sites), **conseils de jeu**, obligation de dézoomer,
+  rappel quotidien.
+
+## Conseils de jeu
+
+- **Blackjack** : la stratégie de base mathématique (6 jeux, croupier à 17,
+  doublement après séparation). Le bouton du meilleur coup s'illumine, avec la
+  raison en une phrase (« 16 contre un 6 : laisse le croupier prendre le risque »).
+- **Poker** : tes chances de gagner, estimées en rejouant 400 fois au hasard les
+  cartes que tu ne vois pas, comparées à la cote du pot : suivre est-il rentable ?
+- Même chose aux tables en ligne. Désactivable dans Personnaliser.
+
+## Succès
+
+Douze objectifs sur les quatre jeux (premier cycle, 4 paliers sur un cycle, note de
+méthode +12, défi relevé, 7 et 30 jours d'affilée, 100 tours de roulette…), avec
+leur progression. Les quatre plus proches s'affichent d'abord ; un succès débloqué
+est annoncé une fois, en haut de l'écran.
+
+## Vérifications automatiques
+
+`npm test` sert le dépôt en local, simule Supabase (REST et temps réel) et pilote
+Chromium sur chaque jeu : règlements exacts, conservation des jetons, synchronisation,
+sécurité, multijoueur à deux navigateurs, personnalisation, conseils, et absence de
+débordement sur des écrans de 320, 390 et 430 px. La même batterie tourne sur GitHub
+à chaque modification (`.github/workflows/tests.yml`).
+
 ## Comment jouer
 
 Chaque jeu a un bouton **?** en haut. Il ouvre trois étapes simples, et s'ouvre

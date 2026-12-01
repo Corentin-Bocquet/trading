@@ -52,6 +52,9 @@
   <h2>Tes stats de trading</h2>
   <div id="p-stats"></div>
 
+  <h2>Succès</h2>
+  <div id="p-succes"></div>
+
   <h2 id="classement">Classement</h2>
   <div id="p-lb"><p class="note">Chargement&hellip;</p></div>
 
@@ -60,30 +63,33 @@
   <p class="expl">Chaque point est un cycle joué. La ligne pointillée est ton point de départ :
   10&nbsp;000&nbsp;$. Un point rouge veut dire que tu avais tout perdu.</p>
 
-  <h2>Réglages</h2>
-  <div class="kv">
-    <span>Affichage
-      <span class="note" style="display:block;margin-top:3px">SIMPLE montre des mots et des gestes,
-      PRO les chiffres et le détail. Même progression.</span>
-    </span>
-    <div class="modesw" id="modesw"><b data-m="simple">SIMPLE</b><b data-m="pro">PRO</b></div>
+  <h2 id="reglages">Personnaliser</h2>
+  <div class="groupe verre">
+    <div class="kv"><span class="etiq">Couleur</span><div class="pastilles-acc" id="r-accent"></div></div>
+    <div class="kv"><span class="etiq">Effet verre</span>
+      <div class="segment" id="r-verre"><b data-v="intense">Intense</b><b data-v="leger">Léger</b><b data-v="opaque">Opaque</b></div></div>
+    <div class="kv"><span class="etiq">Taille du texte</span>
+      <div class="segment" id="r-texte"><b data-v="normal">Normal</b><b data-v="grand">Grand</b></div></div>
+    <div class="kv"><span class="etiq">Affichage<span class="note">SIMPLE : des mots et des gestes. PRO : les chiffres et le détail.</span></span>
+      <div class="modesw" id="modesw"><b data-m="simple">SIMPLE</b><b data-m="pro">PRO</b></div></div>
   </div>
-  <div class="kv">
-    <span>Effets sonores</span>
-    <button class="sw" id="s-son" role="switch" aria-checked="true"><i></i></button>
+  <p class="groupe-note">« Opaque » retire le flou : plus lisible au soleil et plus léger pour les vieux téléphones.</p>
+
+  <div class="groupe verre">
+    <div class="kv"><span class="etiq">Effets sonores</span>
+      <button class="sw" id="s-son" role="switch" aria-checked="true" aria-label="Effets sonores"><i></i></button></div>
+    <div class="kv"><span class="etiq">Vibrations<span class="note">Sur Android. L’iPhone ne les autorise pas aux sites web.</span></span>
+      <button class="sw" id="s-vibre" role="switch" aria-checked="true" aria-label="Vibrations"><i></i></button></div>
+    <div class="kv"><span class="etiq">Conseils de jeu<span class="note">Le bon coup au blackjack, tes chances au poker.</span></span>
+      <button class="sw" id="s-conseils" role="switch" aria-checked="true" aria-label="Conseils de jeu"><i></i></button></div>
+    <div class="kv"><span class="etiq">Obliger à dézoomer<span class="note">Au trading, pas de décision avant d’avoir pris du recul.</span></span>
+      <button class="sw" id="s-gate" role="switch" aria-checked="false" aria-label="Obliger à dézoomer"><i></i></button></div>
   </div>
-  <div class="kv">
-    <span>Obliger à dézoomer avant de décider
-      <span class="note" style="display:block;margin-top:3px">Bloque la décision tant que tu n'as pas
-      pris de recul sur le cycle.</span>
-    </span>
-    <button class="sw" id="s-gate" role="switch" aria-checked="false"><i></i></button>
-  </div>
-  <div class="kv">
-    <span>Rappel quotidien
-      <span class="note" style="display:block;margin-top:3px">Une notification par jour pour venir jouer un cycle.</span>
-    </span>
-    <button class="sw" id="s-notif" role="switch" aria-checked="false"><i></i></button>
+  <p class="groupe-note">&nbsp;</p>
+
+  <div class="groupe verre">
+    <div class="kv"><span class="etiq">Rappel quotidien<span class="note">Une notification par jour pour venir jouer.</span></span>
+      <button class="sw" id="s-notif" role="switch" aria-checked="false" aria-label="Rappel quotidien"><i></i></button></div>
   </div>
   <div class="err" id="n-err"></div>
 

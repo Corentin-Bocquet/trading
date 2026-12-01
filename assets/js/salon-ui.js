@@ -131,6 +131,13 @@ function peindreBlackjackOL(e){
   $('#ol-bj-solde').textContent = fmt(G.prof.cashBj)+' €';
   if(e.phase==='jeu' && e.tour===S.moi.id && moi)
     $('#ol-bj-doubler').disabled = (moi.cartes||[]).length!==2 || moi.mise>G.prof.cashBj;
+  const zc = $('#ol-bj-conseil'), aMoi = e.phase==='jeu' && e.tour===S.moi.id && moi && (e.croupier||[]).length;
+  ['#ol-bj-tirer','#ol-bj-rester','#ol-bj-doubler'].forEach(b=>$(b).classList.remove('reco'));
+  if(aMoi && PERSO.conseils){
+    const c = conseilBJ(moi.cartes||[], e.croupier[0], !$('#ol-bj-doubler').disabled, false);
+    zc.innerHTML = `<b>Conseil : ${c.coup}</b><span>${c.pourquoi}</span>`; zc.hidden = false;
+    const b = {TIRER:'#ol-bj-tirer', RESTER:'#ol-bj-rester', DOUBLER:'#ol-bj-doubler'}[c.coup]; if(b) $(b).classList.add('reco');
+  } else zc.hidden = true;
   $('#ol-bj-etat').textContent = e.phase==='mises' ? 'MISES'
     : e.phase==='jeu' ? (e.tour===S.moi.id ? 'À TOI' : 'AU TOUR DE '+esc(pseudoDe(e.tour).toUpperCase()))
     : e.phase==='croupier' ? 'LE CROUPIER JOUE' : 'MAIN TERMINÉE';
@@ -201,6 +208,18 @@ function peindrePokerOL(e){
     $('#ol-pk-relance').textContent = OL.relance+' €';
     $('#ol-pk-relancer').disabled = moi.tapis <= aSuivre;
   }else OL.relance = 0;
+  const zp = $('#ol-pk-conseil');
+  if(monTour && PERSO.conseils && S.maMain){
+    const adv = Object.entries(e.joueurs).filter(([id,j])=>id!==S.moi.id && !j.couche).length;
+    const cle = S.maMain.map(c=>c.v+c.co).join()+(e.commune||[]).map(c=>c.v+c.co).join()+adv;
+    if(OL._cle!==cle){ OL._cle = cle; OL._ch = chancesPoker(S.maMain, e.commune||[], adv); }
+    const aPayer = Math.min(e.mise - moi.engage, moi.tapis), cote = aPayer>0 ? aPayer/(e.pot+aPayer) : 0;
+    const pc = v => Math.round(v*100)+' %';
+    zp.innerHTML = `<b>Tes chances : ${pc(OL._ch)}</b><span>${aPayer<=0 ? 'Personne n’a misé : la carte suivante est gratuite.'
+      : OL._ch>=cote ? `Il faut ${pc(cote)} de chances pour suivre ${aPayer} € : c’est rentable.`
+      : `Il faut ${pc(cote)} de chances pour suivre ${aPayer} € : à la longue, ça fait perdre.`}</span>`;
+    zp.hidden = false;
+  } else zp.hidden = true;
   $('#ol-pk-force').textContent = (S.maMain && (e.commune||[]).length && moi && !moi.couche)
     ? NOM_MAIN[meilleure7([...S.maMain, ...e.commune])[0]] : '';
   $('#ol-pk-resume').textContent = e.resume || '';

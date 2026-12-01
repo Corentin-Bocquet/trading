@@ -36,6 +36,7 @@ const Audio_ = (() => {
     window.addEventListener(ev, unlock, {once:true, passive:true}));
 
   function play(k){
+    if(typeof vibrer==='function') vibrer(k);     // la vibration suit le geste, même son coupé
     if(!on || !pool[k]) return;
     try{
       const src = pool[k];

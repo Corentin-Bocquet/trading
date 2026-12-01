@@ -467,3 +467,50 @@ function dessinerNotes(hist){
       x.beginPath(); x.arc(px(i),py(v),3,0,7); x.fill(); });
   },30);
 }
+
+/* ============================================================
+   SUCCÈS : des objectifs clairs, calculés à partir de ta progression
+   ============================================================ */
+const SUCCES = [
+  {k:'premier',  nom:'Premier cycle',     d:'Jouer un cycle de trading jusqu’au bout.', v:(p)=>[p.sessions||0, 1]},
+  {k:'dix',      nom:'Lecteur assidu',    d:'Jouer 10 cycles de trading.',             v:(p)=>[p.sessions||0, 10]},
+  {k:'palier',   nom:'Fractionneur',      d:'Poser 4 paliers ou plus sur un même cycle.', v:(p,h)=>[Math.max(0,...h.map(x=>x.b||0)), 4]},
+  {k:'methode',  nom:'Méthode parfaite',  d:'Obtenir une note de méthode de +12.',     v:(p)=>[Math.max(0,p.best||0), 12]},
+  {k:'niveau5',  nom:'Niveau 5',          d:'Atteindre le niveau 5.',                   v:(p)=>[p.level||1, 5]},
+  {k:'defi',     nom:'Défi relevé',       d:'Jouer un défi du jour.',                   v:(p,h)=>[h.some(x=>x.defi)?1:0, 1]},
+  {k:'serie7',   nom:'Une semaine',       d:'Venir jouer 7 jours d’affilée.',           v:(p)=>[p.streak||0, 7]},
+  {k:'serie30',  nom:'Un mois',           d:'Venir jouer 30 jours d’affilée.',          v:(p)=>[p.streak||0, 30]},
+  {k:'roulette', nom:'Habitué du tapis',  d:'Jouer 100 tours de roulette.',             v:(p)=>[p.toursRl||0, 100]},
+  {k:'bj',       nom:'Carte en main',     d:'Jouer 50 mains de blackjack.',             v:(p)=>[p.mainsBj||0, 50]},
+  {k:'poker',    nom:'Joueur de poker',   d:'Jouer 50 mains de poker.',                 v:(p)=>[p.mainsPk||0, 50]},
+  {k:'trading2x',nom:'Portefeuille doublé',d:'Atteindre 20 000 $ en trading.',          v:(p)=>[Math.round(p.cash||0), 20000]}
+];
+function etatSucces(prof, hist){
+  return SUCCES.map(s=>{ const [a,b] = s.v(prof||{}, hist||[]); return {...s, fait:a>=b, a:Math.min(a,b), b}; });
+}
+function rendreSucces(tous){
+  // d'abord ceux qui sont faits, puis les plus proches d'être débloqués
+  const L = etatSucces(G.prof, G.hist).sort((x,y)=>(y.fait-x.fait) || (y.a/y.b - x.a/x.b)), n = L.filter(s=>s.fait).length;
+  const vus = tous ? L : L.slice(0, Math.max(4, n));
+  setTimeout(()=>{ const b=document.getElementById('b-succes'); if(b) b.onclick=()=>{ Audio_.play('click');
+    document.getElementById('p-succes').innerHTML = rendreSucces(!tous); }; }, 0);
+  return `<p class="note" style="margin:-4px 0 10px">${n} sur ${L.length} débloqués</p><div class="succes">${vus.map(s=>`
+    <div class="succ${s.fait?' fait':''}" title="${esc(s.d)}">
+      <i aria-hidden="true">${s.fait?'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>':Math.round(s.a/s.b*100)+'%'}</i>
+      <b>${esc(s.nom)}</b><span>${esc(s.d)}</span>
+      ${s.fait?'':`<s class="jauge"><u style="width:${Math.round(s.a/s.b*100)}%"></u></s>`}
+    </div>`).join('')}</div>${vus.length<L.length || tous ? `<button class="lbmore" id="b-succes">${tous?'RÉDUIRE':'VOIR LES '+L.length+' SUCCÈS'}</button>`:''}`;
+}
+/* un succès vient de tomber : on le dit une fois, sans bloquer */
+function annoncerSucces(){
+  let vus = []; try{ vus = JSON.parse(localStorage.getItem('cyc_succes')||'[]'); }catch(e){}
+  const neufs = etatSucces(G.prof, G.hist).filter(s=>s.fait && !vus.includes(s.k));
+  if(!neufs.length) return;
+  try{ localStorage.setItem('cyc_succes', JSON.stringify(vus.concat(neufs.map(s=>s.k)))); }catch(e){}
+  if(!vus.length && neufs.length>3) return;      // premier passage : on ne submerge pas d'annonces
+  const el = document.createElement('div'); el.className = 'bulle-succes'; el.setAttribute('role','status');
+  el.innerHTML = `<u>SUCCÈS DÉBLOQUÉ</u><b>${esc(neufs[0].nom)}</b><span>${esc(neufs[0].d)}</span>`;
+  (document.getElementById('app')||document.body).appendChild(el);
+  Audio_.play('levelup');
+  setTimeout(()=>el.classList.add('part'), 3600); setTimeout(()=>el.remove(), 4200);
+}
